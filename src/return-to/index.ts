@@ -1,6 +1,6 @@
 import { logger } from "../private-helpers/createLogger";
 
-const DEFAULT_ALLOWLIST = [".gov.uk", ".chdev.org"];
+const DEFAULT_ALLOWLIST = [".company-information.service.gov.uk", ".chdev.org", ".companieshouse.gov.uk"];
 const INVALID_URI_CHARACTERS = /[\s"<>^`{|}]/;
 const INVALID_PERCENT_ESCAPE = /%(?![0-9a-f]{2})/i;
 
@@ -79,7 +79,7 @@ const validateAbsoluteReturnTo = (
  *
  * @param returnTo Destination to validate; accepted values are returned unchanged.
  * @param allowlist Trusted suffixes beginning with a dot, or exact hostnames.
- * A supplied list replaces the default .gov.uk and .chdev.org suffixes.
+ * A supplied list replaces the default Companies House suffixes.
  * @param isTestEnvironment Whether to allow the exact chs.local hostname; defaults to false.
  * @returns The original destination when accepted, otherwise null.
  */

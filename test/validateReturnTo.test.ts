@@ -33,12 +33,28 @@ describe("validateReturnTo", () => {
     });
 
     it("rejects an untrusted host containing a trusted name", () => {
-        expect(validateReturnTo("https://www.gov.uk.evil.example.com")).to.equal(null);
+        expect(validateReturnTo("https://www.companieshouse.gov.uk.evil.example.com")).to.equal(null);
     });
 
     it("returns a trusted HTTPS URL unchanged", () => {
-        const url = "https://www.gov.uk/search?query=company";
+        const url = "https://www.companieshouse.gov.uk/search?query=company";
         expect(validateReturnTo(url)).to.equal(url);
+    });
+
+    it("accepts Companies House subdomains by default", () => {
+        for (const url of [
+            "https://find-and-update.company-information.service.gov.uk/company/00000006",
+            "https://www.companieshouse.gov.uk/path"
+        ]) {
+            expect(validateReturnTo(url), url).to.equal(url);
+        }
+    });
+
+    it("does not trust other gov.uk hosts by default", () => {
+        for (const url of ["https://www.gov.uk", "https://evil.service.gov.uk", "https://company-information.service.gov.uk.evil.gov.uk"]) {
+            expect(validateReturnTo(url), url).to.equal(null);
+        }
+        expect(validateReturnTo("https://www.gov.uk", [".gov.uk"])).to.equal("https://www.gov.uk");
     });
 
     it("accepts a chdev.org subdomain", () => {
@@ -49,21 +65,21 @@ describe("validateReturnTo", () => {
     it("uses a custom allowlist when one is supplied", () => {
         const url = "https://portal.example.org/path";
         expect(validateReturnTo(url, [".example.org"])).to.equal(url);
-        expect(validateReturnTo("https://www.gov.uk", [".example.org"])).to.equal(null);
+        expect(validateReturnTo("https://www.companieshouse.gov.uk", [".example.org"])).to.equal(null);
     });
 
     it("compares hostnames without changing the original URL", () => {
-        const url = "https://WWW.GOV.UK/Path";
+        const url = "https://WWW.COMPANIESHOUSE.GOV.UK/Path";
         expect(validateReturnTo(url)).to.equal(url);
     });
 
     it("rejects HTTP and malformed URLs", () => {
-        expect(validateReturnTo("http://www.gov.uk")).to.equal(null);
+        expect(validateReturnTo("http://www.companieshouse.gov.uk")).to.equal(null);
         expect(validateReturnTo("https://[broken")).to.equal(null);
     });
 
     it("rejects URLs containing user information", () => {
-        expect(validateReturnTo("https://user@www.gov.uk/path")).to.equal(null);
+        expect(validateReturnTo("https://user@www.companieshouse.gov.uk/path")).to.equal(null);
     });
 
     it("rejects control characters in a path", () => {
@@ -75,7 +91,7 @@ describe("validateReturnTo", () => {
             if (code <= 0x1f || code >= 0x7f) {
                 const character = String.fromCodePoint(code);
                 expect(validateReturnTo(`/a${character}b`), `relative path, code ${code}`).to.equal(null);
-                expect(validateReturnTo(`https://www.gov.uk/a${character}b`), `HTTPS URL, code ${code}`).to.equal(null);
+                expect(validateReturnTo(`https://www.companieshouse.gov.uk/a${character}b`), `HTTPS URL, code ${code}`).to.equal(null);
             }
         }
     });
@@ -104,7 +120,7 @@ describe("validateReturnTo", () => {
     });
 
     it("rejects an empty user-info prefix", () => {
-        expect(validateReturnTo("https://@www.gov.uk")).to.equal(null);
+        expect(validateReturnTo("https://@www.companieshouse.gov.uk")).to.equal(null);
     });
 
     it("rejects the trailing-dot form of chs.local", () => {
@@ -117,8 +133,8 @@ describe("validateReturnTo", () => {
         const validUrl = `https://${"a".repeat(63)}.gov.uk`;
         const invalidUrl = `https://${"a".repeat(64)}.gov.uk`;
 
-        expect(validateReturnTo(validUrl)).to.equal(validUrl);
-        expect(validateReturnTo(invalidUrl)).to.equal(null);
+        expect(validateReturnTo(validUrl, [".gov.uk"])).to.equal(validUrl);
+        expect(validateReturnTo(invalidUrl, [".gov.uk"])).to.equal(null);
     });
 
     it("enforces the total hostname length limit", () => {
@@ -130,30 +146,30 @@ describe("validateReturnTo", () => {
 
         expect(validHost.length).to.equal(253);
         expect(invalidHost.length).to.equal(254);
-        expect(validateReturnTo(validUrl)).to.equal(validUrl);
-        expect(validateReturnTo(`https://${invalidHost}`)).to.equal(null);
+        expect(validateReturnTo(validUrl, [".gov.uk"])).to.equal(validUrl);
+        expect(validateReturnTo(`https://${invalidHost}`, [".gov.uk"])).to.equal(null);
     });
 
     it("rejects malformed percent escapes", () => {
-        for (const url of ["https://www.gov.uk/%ZZ", "/bad%"] ) {
+        for (const url of ["https://www.companieshouse.gov.uk/%ZZ", "/bad%"] ) {
             expect(validateReturnTo(url), url).to.equal(null);
         }
     });
 
     it("rejects unescaped whitespace", () => {
-        for (const url of ["https://www.gov.uk/a b", "/dash board", "/dash\u00a0board"]) {
+        for (const url of ["https://www.companieshouse.gov.uk/a b", "/dash board", "/dash\u00a0board"]) {
             expect(validateReturnTo(url), url).to.equal(null);
         }
     });
 
     it("rejects forbidden raw URI characters and repeated fragment delimiters", () => {
-        for (const url of ["https://www.gov.uk/a|b", "/a|b", "/a[1]", "/dashboard#a#b"]) {
+        for (const url of ["https://www.companieshouse.gov.uk/a|b", "/a|b", "/a[1]", "/dashboard#a#b"]) {
             expect(validateReturnTo(url), url).to.equal(null);
         }
     });
 
     it("preserves valid encoding and valid query characters", () => {
-        for (const url of ["https://www.gov.uk/a%20b", "/a%20b", "https://www.gov.uk/café", "/search?q=[1]"]) {
+        for (const url of ["https://www.companieshouse.gov.uk/a%20b", "/a%20b", "https://www.companieshouse.gov.uk/café", "/search?q=[1]"]) {
             expect(validateReturnTo(url), url).to.equal(url);
         }
     });
@@ -168,10 +184,10 @@ describe("validateReturnTo", () => {
 
     for (const url of [
         "//evil.example.com",
-        "http://www.gov.uk",
+        "http://www.companieshouse.gov.uk",
         "/\\evil.example.com",
         "/dashboard#a#b",
-        "https://user@www.gov.uk",
+        "https://user@www.companieshouse.gov.uk",
         "https://www..gov.uk",
         "https://chs.local"
     ]) {
@@ -190,7 +206,7 @@ describe("validateReturnTo", () => {
 
     it("does not log accepted or missing values", () => {
         validateReturnTo("/dashboard");
-        validateReturnTo("https://www.gov.uk");
+        validateReturnTo("https://www.companieshouse.gov.uk");
         validateReturnTo(null);
         validateReturnTo("");
 

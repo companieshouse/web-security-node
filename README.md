@@ -35,8 +35,9 @@ When a `*-web` applications is architected, it will be decided if authorisation 
 absolute HTTPS URLs with an allowlisted hostname. Accepted values are returned
 unchanged; rejected, missing, or empty values return `null`.
 
-The default allowlist is `.gov.uk` and `.chdev.org`. A leading-dot entry matches
-subdomains only, an entry without a leading dot matches an exact hostname.
+The default allowlist is `.company-information.service.gov.uk`, `.chdev.org` and
+`.companieshouse.gov.uk`. Other `.gov.uk` hosts are not trusted by default.
+A leading-dot entry matches subdomains only, an entry without a leading dot matches an exact hostname.
 A supplied allowlist replaces the defaults. The allowlist checks hostnames,
 not complete origins.
 

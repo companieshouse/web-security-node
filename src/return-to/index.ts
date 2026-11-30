@@ -68,8 +68,8 @@ const validateAbsoluteReturnTo = (
     if (hostname !== rawHostname || hostname.length > 253 || !labelsAreValid) {
         return reject("invalid hostname");
     }
-    if (hostname === "chs.local") {
-        return isTestEnvironment ? returnTo : reject("chs.local is only allowed in test environments", parsedUrl.origin);
+    if (hostname === "chs.local" || hostname.endsWith(".chs.local")) {
+        return isTestEnvironment ? returnTo : reject("chs.local hosts are only allowed in test environments", parsedUrl.origin);
     }
     return isAllowlisted(hostname, allowlist) ? returnTo : reject("host is not allowlisted", parsedUrl.origin);
 };
@@ -80,7 +80,7 @@ const validateAbsoluteReturnTo = (
  * @param returnTo Destination to validate; accepted values are returned unchanged.
  * @param allowlist Trusted suffixes beginning with a dot, or exact hostnames.
  * A supplied list replaces the default Companies House suffixes.
- * @param isTestEnvironment Whether to allow the exact chs.local hostname; defaults to false.
+ * @param isTestEnvironment Whether to allow chs.local and its subdomains; defaults to false.
  * @returns The original destination when accepted, otherwise null.
  */
 export const validateReturnTo = (

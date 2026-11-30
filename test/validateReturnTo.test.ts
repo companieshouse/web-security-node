@@ -107,6 +107,23 @@ describe("validateReturnTo", () => {
         expect(validateReturnTo(url, undefined, true)).to.equal(url);
     });
 
+    it("accepts a chs.local subdomain when the test-environment flag is enabled", () => {
+        const url = "https://account.chs.local/signin";
+        expect(validateReturnTo(url, undefined, true)).to.equal(url);
+    });
+
+    it("rejects a chs.local subdomain without the test flag, even if allowlisted", () => {
+        const url = "https://account.chs.local/signin";
+        expect(validateReturnTo(url)).to.equal(null);
+        expect(validateReturnTo(url, [".chs.local", "account.chs.local"])).to.equal(null);
+    });
+
+    it("rejects chs.local lookalikes and HTTP even with the test flag", () => {
+        for (const url of ["https://notchs.local", "https://chs.local.evil.example.com", "http://account.chs.local"]) {
+            expect(validateReturnTo(url, undefined, true), url).to.equal(null);
+        }
+    });
+
     it("does not allow a different local host when the test flag is enabled", () => {
         expect(validateReturnTo("https://other.local", undefined, true)).to.equal(null);
     });

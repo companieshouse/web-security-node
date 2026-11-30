@@ -41,8 +41,9 @@ A leading-dot entry matches subdomains only, an entry without a leading dot matc
 A supplied allowlist replaces the defaults. The allowlist checks hostnames,
 not complete origins.
 
-The exact hostname `chs.local` is accepted only when `isTestEnvironment` is
-`true` and still requires HTTPS. Both the allowlist and test flag must come
+`chs.local` and its subdomains (for example `account.chs.local`) are accepted
+only when `isTestEnvironment` is `true`, and still require HTTPS. An allowlist
+cannot trust them when the flag is `false`. Both the allowlist and test flag must come
 from trusted application configuration, never request parameters.
 
 Protocol-relative URLs, user information, malformed URI syntax, raw whitespace,

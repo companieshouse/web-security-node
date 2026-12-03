@@ -14,8 +14,8 @@
     "build": "rm -rf ./dist; tsc",
     "lint": "eslint 'src/*.ts' 'src/**/*.ts' 'test/**/*.test.ts'",
     "lint:fix": "eslint 'src/*.ts' 'src/**/*.ts' 'test/**/*.test.ts' --fix",
-    "prepublishOnly": "[ ! -d node_modules ] && npm install; tsc",
-    "postpublish": "rm -rf lib",
+    "prepack": "[ ! -d node_modules ] && npm install; tsc",
+    "postpack": "rm -rf lib",
     "test:coverage": "nyc --check-coverage --reporter=text-summary npm run test",
     "coverage:report": "nyc --reporter=lcov --reporter=text npm run test"
   },

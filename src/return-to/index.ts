@@ -41,9 +41,9 @@ const validateAbsoluteReturnTo = (
     allowlist: readonly string[],
     isTestEnvironment: boolean
 ): string | null => {
-    const authorityMatch = /^https:\/\/([^/?#]+)(?:[/?#]|$)/i.exec(returnTo);
+    const authorityMatch = /^https?:\/\/([^/?#]+)(?:[/?#]|$)/i.exec(returnTo);
     if (!authorityMatch || !/^[a-z0-9.-]+(?::\d+)?$/i.test(authorityMatch[1])) {
-        return reject("not a relative path or HTTPS URL with a valid host");
+        return reject("not a relative path or HTTP(S) URL with a valid host");
     }
 
     let parsedUrl: URL;
@@ -56,7 +56,8 @@ const validateAbsoluteReturnTo = (
         throw error;
     }
 
-    if (parsedUrl.protocol !== "https:" || parsedUrl.username !== "" || parsedUrl.password !== "") {
+    if ((parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") ||
+        parsedUrl.username !== "" || parsedUrl.password !== "") {
         return reject("unsupported scheme or user information");
     }
 
@@ -69,18 +70,22 @@ const validateAbsoluteReturnTo = (
         return reject("invalid hostname");
     }
     if (hostname === "chs.local" || hostname.endsWith(".chs.local")) {
-        return isTestEnvironment ? returnTo : reject("chs.local hosts are only allowed in test environments", parsedUrl.origin);
+        return isTestEnvironment === true ? returnTo : reject("chs.local hosts are only allowed in test environments", parsedUrl.origin);
+    }
+    if (parsedUrl.protocol !== "https:") {
+        return reject("HTTPS is required for hosts outside chs.local", parsedUrl.origin);
     }
     return isAllowlisted(hostname, allowlist) ? returnTo : reject("host is not allowlisted", parsedUrl.origin);
 };
 
 /**
  * Validates a root-relative path or an absolute HTTPS destination.
+ * HTTP is allowed only for chs.local and its subdomains in test environments.
  *
  * @param returnTo Destination to validate; accepted values are returned unchanged.
  * @param allowlist Trusted suffixes beginning with a dot, or exact hostnames.
  * A supplied list replaces the default Companies House suffixes.
- * @param isTestEnvironment Whether to allow chs.local and its subdomains; defaults to false.
+ * @param isTestEnvironment Whether to allow HTTP or HTTPS for chs.local and its subdomains; defaults to false.
  * @returns The original destination when accepted, otherwise null.
  */
 export const validateReturnTo = (

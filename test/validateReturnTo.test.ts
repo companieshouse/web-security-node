@@ -118,8 +118,37 @@ describe("validateReturnTo", () => {
         expect(validateReturnTo(url, [".chs.local", "account.chs.local"])).to.equal(null);
     });
 
-    it("rejects chs.local lookalikes and HTTP even with the test flag", () => {
-        for (const url of ["https://notchs.local", "https://chs.local.evil.example.com", "http://account.chs.local"]) {
+    it("accepts HTTP on chs.local and its subdomains only with the test flag", () => {
+        for (const url of [
+            "http://chs.local/accounts-filing/choose-your-accounts-package",
+            "http://account.chs.local:8080/signin"
+        ]) {
+            expect(validateReturnTo(url, undefined, true), url).to.equal(url);
+            expect(validateReturnTo(url), url).to.equal(null);
+            expect(validateReturnTo(url, ["chs.local", ".chs.local"], false), url).to.equal(null);
+        }
+    });
+
+    it("requires HTTPS for other hosts even when allowlisted in test mode", () => {
+        expect(validateReturnTo("http://www.companieshouse.gov.uk", undefined, true)).to.equal(null);
+        expect(validateReturnTo("http://portal.example.test", ["portal.example.test"], true)).to.equal(null);
+        expect(validateReturnTo("https://portal.example.test", ["portal.example.test"], true)).to.equal("https://portal.example.test");
+    });
+
+    it("rejects HTTPS chs.local lookalikes even with the test flag", () => {
+        for (const url of ["https://notchs.local", "https://chs.local.evil.example.com"]) {
+            expect(validateReturnTo(url, undefined, true), url).to.equal(null);
+        }
+    });
+
+    it("rejects HTTP chs.local lookalikes even if allowlisted in test mode", () => {
+        for (const hostname of ["notchs.local", "chs.local.example.test"]) {
+            expect(validateReturnTo(`http://${hostname}`, [hostname], true), hostname).to.equal(null);
+        }
+    });
+
+    it("still validates the authority and hostname for local HTTP URLs", () => {
+        for (const url of ["http://user@chs.local", "http://chs.local:invalid", "http://account..chs.local"]) {
             expect(validateReturnTo(url, undefined, true), url).to.equal(null);
         }
     });

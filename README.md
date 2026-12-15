@@ -42,9 +42,11 @@ A supplied allowlist replaces the defaults. The allowlist checks hostnames,
 not complete origins.
 
 `chs.local` and its subdomains (for example `account.chs.local`) are accepted
-only when `isTestEnvironment` is `true`, and still require HTTPS. An allowlist
-cannot trust them when the flag is `false`. Both the allowlist and test flag must come
-from trusted application configuration, never request parameters.
+over HTTP or HTTPS only when `isTestEnvironment` is `true`. All other hosts
+still require HTTPS, even in test mode and even if allowlisted. An allowlist
+cannot trust `chs.local` or its subdomains when the flag is `false`. Both the
+allowlist and test flag must come from trusted application configuration, never
+request parameters.
 
 Protocol-relative URLs, user information, malformed URI syntax, raw whitespace,
 backslashes, percent-encoded hostnames and invalid DNS hostnames are rejected.
@@ -62,7 +64,7 @@ import { validateReturnTo } from "@companieshouse/web-security-node";
 const safeDestination = validateReturnTo(returnTo) ?? "/";
 
 const localDestination = validateReturnTo(
-    "https://chs.local/dashboard",
+    "http://chs.local/dashboard",
     undefined,
     true
 );
